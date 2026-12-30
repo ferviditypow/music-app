@@ -50,7 +50,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   <section id="lyr" hidden><h2>歌詞備份</h2><p>把你貼過的歌詞和調好的時間存成一個檔案，傳到另一台裝置後，在那台的這裡按「匯入」。</p><div><button type="button" id="out">匯出歌詞</button><button type="button" id="in">匯入歌詞</button><input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden></div><p id="lym" role="status"></p></section>
 </main>
 <dialog id="pick" aria-labelledby="pt"><div class="top"><h2 id="pt"></h2><button type="button" id="shut">關閉</button></div><div id="vers"></div></dialog>
-<script src="core.js?v=c011e8306a"></script>
+<script src="core.js?v=0273f94fe0"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id), BASE = new URL('./', location.href).href.split('#')[0];
@@ -121,7 +121,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   const tell = t => { clearTimeout(told); say(t); told = setTimeout(() => say(''), 10000); };
   $('fresh').onclick = async () => {
     $('fresh').disabled = true; clearTimeout(told); say('正在檢查有沒有新版。'); if (busy) await busy; const c = await sync(); let app = false;
-    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== 'c011e8306a'; } catch (e) { }
+    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== '0273f94fe0'; } catch (e) { }
     $('fresh').disabled = false;
     if (app && c > -1) { try { sessionStorage.setItem('fresh', c); const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch (e) { } location.reload(); return; }
     tell(c === -1 ? '現在連不上網路，先用這台存好的版本。' : c === -2 ? '沒有全部更新完，請再按一次「重新整理」。' : c ? `更新好了，有 ${c} 個版本換新。` : `已經是最新版，${clock()}檢查過。`);
@@ -139,11 +139,11 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   $('lock').querySelector('form').addEventListener('submit', async e => { e.preventDefault(); $('err').textContent = '檢查中'; try { await unlock($('pw').value); $('err').textContent = ''; show(); await sync(); } catch (x) { $('err').textContent = x.message; } });
 
   // 歌詞備份：只在自己的裝置之間搬，不會上傳
-  const LK = /^lyrics-[\w-]+$/, lyKeys = () => Object.keys(localStorage).filter(k => LK.test(k) && !k.endsWith('-draft'));
+  const LK = /^lyrics-[\w-]+$/, TAP = /^lyrics-tap-/, SIDE = /^lyrics-(text|tap)-/, lyKeys = () => Object.keys(localStorage).filter(k => LK.test(k) && !k.endsWith('-draft'));
   // 貼過的歌詞另外存一份在 App 的資料庫；localStorage 被清掉時自動補回來（按過「清除歌詞」的項目還在，不會被補回）
   const keep = async () => { const b = await Core.get('kv', 'lyrics') || {}; let ch = false; for (const k in b) if (localStorage.getItem(k) === null) localStorage.setItem(k, b[k]); for (const k of lyKeys()) { const v = localStorage.getItem(k); if (b[k] !== v) { b[k] = v; ch = true; } } if (ch) await Core.put('kv', 'lyrics', b); };
   $('out').onclick = async () => {
-    const data = {}; let n = 0; for (const k of lyKeys()) try { const d = JSON.parse(localStorage.getItem(k)); if (d && d.text) { data[k] = d; if (!k.startsWith('lyrics-text-')) n++; } } catch (e) { }
+    const data = {}; let n = 0; for (const k of lyKeys()) try { const d = JSON.parse(localStorage.getItem(k)); if (d && (d.text || TAP.test(k))) { data[k] = d; if (!SIDE.test(k)) n++; } } catch (e) { }
     if (!n) { $('lym').textContent = '這台裝置還沒有貼過歌詞。'; return; }
     const f = new File([JSON.stringify({ app: 'music-app-lyrics', v: 1, data })], '歌詞備份.txt', { type: 'text/plain' }), touch = matchMedia('(pointer: coarse)').matches;
     if (touch && navigator.canShare?.({ files: [f] })) try { await navigator.share({ files: [f] }); $('lym').textContent = '已匯出 ' + n + ' 個版本的歌詞。'; return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -152,7 +152,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   $('in').onclick = () => $('file').click();
   $('file').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return; let d; try { if (f.size > 5e6) throw 0; d = JSON.parse(await f.text()); if (d.app !== 'music-app-lyrics' || !d.data) throw 0; } catch (x) { $('lym').textContent = '這不是歌詞備份檔，請選「歌詞備份」那個檔案。'; return; }
-    let n = 0, old = 0; try { for (const [k, v] of Object.entries(d.data)) { if (!LK.test(k) || k.endsWith('-draft') || !v || typeof v.text !== 'string') continue; let m = null; try { m = JSON.parse(localStorage.getItem(k)); } catch (x) { } const main = !k.startsWith('lyrics-text-'); if (m && m.text && (+m.ts || 0) >= (+v.ts || 0)) { if (main) old++; continue; } localStorage.setItem(k, JSON.stringify(v)); if (main) n++; } } catch (x) { $('lym').textContent = '這台裝置的空間不夠，沒有全部匯入。'; return; }
+    let n = 0, old = 0; try { for (const [k, v] of Object.entries(d.data)) { if (!LK.test(k) || k.endsWith('-draft') || !v || typeof v !== 'object' || (!TAP.test(k) && typeof v.text !== 'string')) continue; let m = null; try { m = JSON.parse(localStorage.getItem(k)); } catch (x) { } const main = !SIDE.test(k); if (m && (m.text || TAP.test(k)) && (+m.ts || 0) >= (+v.ts || 0)) { if (main) old++; continue; } localStorage.setItem(k, JSON.stringify(v)); if (main) n++; } } catch (x) { $('lym').textContent = '這台裝置的空間不夠，沒有全部匯入。'; return; }
     $('lym').textContent = '匯入了 ' + n + ' 個版本的歌詞。' + (old ? '另外 ' + old + ' 個這台的比較新，沒有動。' : '');
   };
 
