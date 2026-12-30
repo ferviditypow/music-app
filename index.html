@@ -38,7 +38,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
 #lock{padding-top:32px;max-width:520px}#lock h2{font-size:28px;margin-bottom:12px}#lock p{margin:0 0 16px}#lock form{display:grid;gap:12px}#pw{height:52px;border:2px solid var(--dim);border-radius:8px;background:transparent;padding:0 14px;font-size:18px;letter-spacing:.04em}#lock button{height:52px;border:0;border-radius:8px;background:var(--teal);color:var(--cream);font-weight:700}#err{color:light-dark(#b3301a,#ff8a65);min-height:1.5em;margin:0!important}
 #lyr{margin-top:32px;border-top:1px solid var(--line)}#lyr p{margin:0 0 12px;color:var(--dim);max-width:40em}#lyr div{display:flex;gap:10px;flex-wrap:wrap}#lyr button{min-height:46px;padding:0 18px;border:1.5px solid var(--dim);border-radius:8px;background:none;font-weight:700}#lym{margin-top:10px!important;min-height:1.5em}
 #none{padding:32px 0}
-</style>
+#vers .has{color:#1d5551;font-weight:700}</style>
 </head>
 <body>
 <header><div class="in"><h1>吉他鋼琴練習</h1><button id="fresh" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3.5v5h-5"/></svg>重新整理</button><button id="inst" type="button" hidden>安裝</button></div></header>
@@ -50,7 +50,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   <section id="lyr" hidden><h2>歌詞備份</h2><p>把你貼過的歌詞和調好的時間存成一個檔案，傳到另一台裝置後，在那台的這裡按「匯入」。</p><div><button type="button" id="out">匯出歌詞</button><button type="button" id="in">匯入歌詞</button><input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden></div><p id="lym" role="status"></p></section>
 </main>
 <dialog id="pick" aria-labelledby="pt"><div class="top"><h2 id="pt"></h2><button type="button" id="shut">關閉</button></div><div id="vers"></div></dialog>
-<script src="core.js?v=281da5ea47"></script>
+<script src="core.js?v=c011e8306a"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id), BASE = new URL('./', location.href).href.split('#')[0];
@@ -92,6 +92,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
     const id = (location.hash.match(/^#v=([\w-]+)$/) || [])[1], vs = id && idx ? idx.songs.filter(s => gid(s) === id) : [];
     if (!vs.length) { if ($('pick').open) $('pick').close(); return; }
     const h = $('pt'), last = seen.find(i => vs.some(s => s.id === i)); h.textContent = vs[0].title; h.append(el('small', '', vs[0].artist)); $('vers').replaceChildren();
+    { let t = ''; try { t = JSON.parse(localStorage.getItem('lyrics-text-' + id)).text; } catch (e) { } if (t) $('vers').append(el('p', 'has', '✓ 歌詞已經存好，每個版本都會自動帶入，不用再貼。')); }
     for (const k in KIND) { const r = vs.filter(s => kindOf(s) === k); if (!r.length) continue; const u = el('ul');
       for (const s of r) { const li = el('li'), a = el('a'); go(a, s); a.append(el('span', 'k ' + s.inst + (k === 'acc' ? ' acc' : ''), s.inst === 'p' ? '鋼琴' : '吉他'), el('span', 't', s.level || '一般版'), el('span', 'm', s.meta || (s.inst === 'p' ? '雙手，會標出每根手指' : ''))); if (s.id === last) a.append(el('span', 'last', '上次練這個')); li.append(a); u.append(li); }
       $('vers').append(el('h3', '', KIND[k][0]), el('p', '', KIND[k][1] + '。'), u); }
@@ -120,7 +121,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   const tell = t => { clearTimeout(told); say(t); told = setTimeout(() => say(''), 10000); };
   $('fresh').onclick = async () => {
     $('fresh').disabled = true; clearTimeout(told); say('正在檢查有沒有新版。'); if (busy) await busy; const c = await sync(); let app = false;
-    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== '281da5ea47'; } catch (e) { }
+    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== 'c011e8306a'; } catch (e) { }
     $('fresh').disabled = false;
     if (app && c > -1) { try { sessionStorage.setItem('fresh', c); const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch (e) { } location.reload(); return; }
     tell(c === -1 ? '現在連不上網路，先用這台存好的版本。' : c === -2 ? '沒有全部更新完，請再按一次「重新整理」。' : c ? `更新好了，有 ${c} 個版本換新。` : `已經是最新版，${clock()}檢查過。`);
@@ -139,6 +140,8 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
 
   // 歌詞備份：只在自己的裝置之間搬，不會上傳
   const LK = /^lyrics-[\w-]+$/, lyKeys = () => Object.keys(localStorage).filter(k => LK.test(k) && !k.endsWith('-draft'));
+  // 貼過的歌詞另外存一份在 App 的資料庫；localStorage 被清掉時自動補回來（按過「清除歌詞」的項目還在，不會被補回）
+  const keep = async () => { const b = await Core.get('kv', 'lyrics') || {}; let ch = false; for (const k in b) if (localStorage.getItem(k) === null) localStorage.setItem(k, b[k]); for (const k of lyKeys()) { const v = localStorage.getItem(k); if (b[k] !== v) { b[k] = v; ch = true; } } if (ch) await Core.put('kv', 'lyrics', b); };
   $('out').onclick = async () => {
     const data = {}; let n = 0; for (const k of lyKeys()) try { const d = JSON.parse(localStorage.getItem(k)); if (d && d.text) { data[k] = d; if (!k.startsWith('lyrics-text-')) n++; } } catch (e) { }
     if (!n) { $('lym').textContent = '這台裝置還沒有貼過歌詞。'; return; }
@@ -163,6 +166,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   if (navigator.serviceWorker) await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { noSW = true; }); else noSW = true;
   if (!noSW && !navigator.serviceWorker.controller) await Promise.race([new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true })), new Promise(ok => setTimeout(() => { noSW = !navigator.serviceWorker.controller; ok(); }, 8000))]);
 
+  await keep().catch(() => { });
   key = await Core.get('kv', 'key'); idx = key ? await Core.get('kv', 'index') : null;
   const want = new URLSearchParams(location.search).get('s'), one = want && idx && idx.songs.find(s => s.sha.slice(0, 16) === want);
   if (one) {
@@ -175,8 +179,8 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   const m = location.hash.match(/k=([\w-]+)/);
   if (m) { history.replaceState(null, '', location.pathname); if (!key) try { await unlock(m[1]); } catch (e) { $('err').textContent = e.message; $('pw').value = m[1]; } }
   show(); if (key) await sync(); try { if (sessionStorage.getItem('fresh') !== null) { sessionStorage.removeItem('fresh'); tell('更新好了，已經是最新版。'); } } catch (e) { }
-  addEventListener('online', () => key && sync()); addEventListener('pageshow', e => { if (e.persisted && idx) { paint(); choose(); } });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && key) sync(); });
+  addEventListener('online', () => key && sync()); addEventListener('pageshow', e => { if (e.persisted) keep().catch(() => { }); if (e.persisted && idx) { paint(); choose(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && key) sync(); keep().catch(() => { }); });
 })();
 </script>
 </body>

@@ -21,7 +21,7 @@ const Core = (() => {
     const z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
     return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }
-  const part = async (h, base) => { let b = await get('parts', h); if (!b) { const r = await fetch(new URL('d/' + h, base)); if (!r.ok) throw Error('part ' + r.status); b = await r.arrayBuffer(); await put('parts', h, b); } return b; };
+  const part = async (h, base) => { let b = await get('parts', h); if (!b) { let r = null; for (let i = 0; !r; i++) try { r = await fetch(new URL('d/' + h, base)); } catch (e) { if (i > 1) throw e; await new Promise(ok => setTimeout(ok, 400)); } if (!r.ok) throw Error('part ' + r.status); b = await r.arrayBuffer(); await put('parts', h, b); } return b; };
   // 組出一首歌的完整網頁。root＝回到歌單的相對路徑
   async function page(s, key, base, root, all) {
     const acc = s.kind === 'acc', sib = all.filter(x => x.group === s.group).length;
