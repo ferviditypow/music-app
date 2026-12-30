@@ -37,6 +37,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
 #pick h3{font-size:18px;margin:22px 0 0}#pick h3+p{margin:2px 0 8px;font-size:14px;color:var(--dim)}#pick ul{display:block}#pick li a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;min-height:68px}#pick .t{font-size:18px}#pick .m{grid-column:2;margin:0}#pick .k{grid-row:1/3;padding:8px 12px;font-size:15px}#pick .last{grid-column:3;grid-row:1/3;font-size:13px;font-weight:700;color:light-dark(#1d5551,#8fd3c8)}
 #lock{padding-top:32px;max-width:520px}#lock h2{font-size:28px;margin-bottom:12px}#lock p{margin:0 0 16px}#lock form{display:grid;gap:12px}#pw{height:52px;border:2px solid var(--dim);border-radius:8px;background:transparent;padding:0 14px;font-size:18px;letter-spacing:.04em}#lock button{height:52px;border:0;border-radius:8px;background:var(--teal);color:var(--cream);font-weight:700}#err{color:light-dark(#b3301a,#ff8a65);min-height:1.5em;margin:0!important}
 #lyr{margin-top:32px;border-top:1px solid var(--line)}#lyr p{margin:0 0 12px;color:var(--dim);max-width:40em}#lyr div{display:flex;gap:10px;flex-wrap:wrap}#lyr button{min-height:46px;padding:0 18px;border:1.5px solid var(--dim);border-radius:8px;background:none;font-weight:700}#lym{margin-top:10px!important;min-height:1.5em}
+#cloud[data-t=ok]{color:light-dark(#1d5551,#8fd3c8);font-weight:700}#lyr summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--dim);text-decoration:underline}
 #none{padding:32px 0}
 #vers .has{color:#1d5551;font-weight:700}</style>
 </head>
@@ -47,10 +48,11 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   <p id="sync" role="status" hidden></p>
   <div id="lock" hidden><h2>輸入通行碼</h2><p>這支手機第一次打開要輸入一次，之後會記住。</p><form><input id="pw" aria-label="通行碼" autocomplete="off" autocapitalize="none" spellcheck="false" required><button>打開</button><p id="err" role="alert"></p></form></div>
   <div id="list"></div><p id="none" hidden>找不到符合的歌。</p>
-  <section id="lyr" hidden><h2>歌詞備份</h2><p>把你貼過的歌詞和調好的時間存成一個檔案，傳到另一台裝置後，在那台的這裡按「匯入」。</p><div><button type="button" id="out">匯出歌詞</button><button type="button" id="in">匯入歌詞</button><input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden></div><p id="lym" role="status"></p></section>
+  <section id="lyr" hidden><h2>歌詞</h2><p id="lyw">你給過的歌詞已經放在 App 裡，每一台打開就有，不用再貼。</p><p id="cloud" role="status" hidden></p><details><summary>另外存成檔案</summary><div><button type="button" id="out">匯出歌詞</button><button type="button" id="in">匯入歌詞</button><input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden></div><p id="lym" role="status"></p></details></section>
 </main>
 <dialog id="pick" aria-labelledby="pt"><div class="top"><h2 id="pt"></h2><button type="button" id="shut">關閉</button></div><div id="vers"></div></dialog>
-<script src="core.js?v=0273f94fe0"></script>
+<script src="core.js?v=fd98466592"></script>
+<script src="sync.js?v=fd98466592"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id), BASE = new URL('./', location.href).href.split('#')[0];
@@ -101,7 +103,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   addEventListener('hashchange', () => { pushed = true; choose(); });
   $('pick').addEventListener('close', () => { if (!/^#v=/.test(location.hash)) return; if (pushed) history.back(); else history.replaceState(null, '', location.pathname); pushed = false; paint(); });
   $('pick').addEventListener('click', e => { if (e.target === $('pick')) $('pick').close(); }); $('shut').onclick = () => $('pick').close();
-  const show = () => { $('lock').hidden = !!key; $('fresh').hidden = !idx; $('find').hidden = $('lyr').hidden = !idx; if (idx) { paint(); choose(); } };
+  const show = () => { $('lock').hidden = !!key; $('fresh').hidden = !idx; $('find').hidden = $('lyr').hidden = !idx; if (idx) { for (const s of idx.songs) if (s.ly) Core.seed(s.group, s.ly); paint(); choose(); } };
   $('q').addEventListener('input', paint);
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f; only[f] = only[f] === b.dataset.v ? '' : b.dataset.v; try { localStorage.setItem('music-app-only', JSON.stringify(only)); } catch (x) { } paint(); scrollTo(0, 0); });
 
@@ -121,7 +123,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   const tell = t => { clearTimeout(told); say(t); told = setTimeout(() => say(''), 10000); };
   $('fresh').onclick = async () => {
     $('fresh').disabled = true; clearTimeout(told); say('正在檢查有沒有新版。'); if (busy) await busy; const c = await sync(); let app = false;
-    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== '0273f94fe0'; } catch (e) { }
+    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== 'fd98466592'; } catch (e) { }
     $('fresh').disabled = false;
     if (app && c > -1) { try { sessionStorage.setItem('fresh', c); const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch (e) { } location.reload(); return; }
     tell(c === -1 ? '現在連不上網路，先用這台存好的版本。' : c === -2 ? '沒有全部更新完，請再按一次「重新整理」。' : c ? `更新好了，有 ${c} 個版本換新。` : `已經是最新版，${clock()}檢查過。`);
@@ -136,7 +138,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
     if (!r.ok) throw Error('連不到歌單，請稍後再試。'); const b = await r.arrayBuffer(); try { await Core.open(b, k); } catch (e) { throw Error('通行碼不對，請再看一次。'); }
     await Core.put('kv', 'key', k); key = k; navigator.storage?.persist?.().catch(() => { });
   }
-  $('lock').querySelector('form').addEventListener('submit', async e => { e.preventDefault(); $('err').textContent = '檢查中'; try { await unlock($('pw').value); $('err').textContent = ''; show(); await sync(); } catch (x) { $('err').textContent = x.message; } });
+  $('lock').querySelector('form').addEventListener('submit', async e => { e.preventDefault(); $('err').textContent = '檢查中'; try { await unlock($('pw').value); $('err').textContent = ''; show(); await sync(); cloud(); } catch (x) { $('err').textContent = x.message; } });
 
   // 歌詞備份：只在自己的裝置之間搬，不會上傳
   const LK = /^lyrics-[\w-]+$/, TAP = /^lyrics-tap-/, SIDE = /^lyrics-(text|tap)-/, lyKeys = () => Object.keys(localStorage).filter(k => LK.test(k) && !k.endsWith('-draft'));
@@ -178,7 +180,9 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   }
   const m = location.hash.match(/k=([\w-]+)/);
   if (m) { history.replaceState(null, '', location.pathname); if (!key) try { await unlock(m[1]); } catch (e) { $('err').textContent = e.message; $('pw').value = m[1]; } }
-  show(); if (key) await sync(); try { if (sessionStorage.getItem('fresh') !== null) { sessionStorage.removeItem('fresh'); tell('更新好了，已經是最新版。'); } } catch (e) { }
+  const CLOUD = { ok: '✓ 已同步', net: '現在沒有網路，連上後會自動同步。', off: '雲端還沒開通，歌詞先存在這台。', bad: '雲端暫時連不上，會自動再試。', wait: '正在同步。' };
+  const cloud = () => Sync.start({ state: s => { if (s.t === 'none') return; $('cloud').hidden = false; $('lyw').textContent = '歌詞在一台貼一次，其他手機和電腦打開 App 就有，什麼都不用按。練習紀錄和設定也一樣。'; $('cloud').textContent = CLOUD[s.t] + (s.t === 'ok' ? '，' + clock() : ''); $('cloud').dataset.t = s.t; }, news: () => { try { seen = JSON.parse(localStorage.getItem('music-app-seen')) || []; } catch (e) { } keep().catch(() => { }); if (idx && !document.activeElement?.matches('#q')) paint(); if ($('pick').open) choose(); } });
+  show(); if (key) cloud(); if (key) await sync(); if (key) Sync.run(); try { if (sessionStorage.getItem('fresh') !== null) { sessionStorage.removeItem('fresh'); tell('更新好了，已經是最新版。'); } } catch (e) { }
   addEventListener('online', () => key && sync()); addEventListener('pageshow', e => { if (e.persisted) keep().catch(() => { }); if (e.persisted && idx) { paint(); choose(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && key) sync(); keep().catch(() => { }); });
 })();
