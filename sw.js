@@ -1,7 +1,7 @@
 /* 離線用的 service worker。
    外殼檔案：有網路先拿最新版，沒網路用手機裡的。
    s/<歌>/…：這些網址在網站上不存在，由這裡從手機裡的加密資料解開後組成頁面。 */
-const VERSION = '9d6a667794', SHELL = ["./", "core.js", "manifest.webmanifest", "icons/192.png", "icons/512.png"];
+const VERSION = '0dc3842bf8', SHELL = ["./", "core.js", "manifest.webmanifest", "icons/192.png", "icons/512.png"];
 importScripts('core.js?v=' + VERSION);
 const BASE = self.registration.scope;
 const pack = async r => ({ body: await r.blob(), type: r.headers.get('content-type') || '' });

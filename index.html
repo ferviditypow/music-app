@@ -50,7 +50,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   <section id="lyr" hidden><h2>歌詞備份</h2><p>把你貼過的歌詞和調好的時間存成一個檔案，傳到另一台裝置後，在那台的這裡按「匯入」。</p><div><button type="button" id="out">匯出歌詞</button><button type="button" id="in">匯入歌詞</button><input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden></div><p id="lym" role="status"></p></section>
 </main>
 <dialog id="pick" aria-labelledby="pt"><div class="top"><h2 id="pt"></h2><button type="button" id="shut">關閉</button></div><div id="vers"></div></dialog>
-<script src="core.js?v=9d6a667794"></script>
+<script src="core.js?v=0dc3842bf8"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id), BASE = new URL('./', location.href).href.split('#')[0];
@@ -120,7 +120,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   const tell = t => { clearTimeout(told); say(t); told = setTimeout(() => say(''), 10000); };
   $('fresh').onclick = async () => {
     $('fresh').disabled = true; clearTimeout(told); say('正在檢查有沒有新版。'); if (busy) await busy; const c = await sync(); let app = false;
-    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== '9d6a667794'; } catch (e) { }
+    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== '0dc3842bf8'; } catch (e) { }
     $('fresh').disabled = false;
     if (app && c > -1) { try { sessionStorage.setItem('fresh', c); const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch (e) { } location.reload(); return; }
     tell(c === -1 ? '現在連不上網路，先用這台存好的版本。' : c === -2 ? '沒有全部更新完，請再按一次「重新整理」。' : c ? `更新好了，有 ${c} 個版本換新。` : `已經是最新版，${clock()}檢查過。`);
@@ -128,7 +128,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   async function fill(n) {
     const have = new Set(await Core.keys('parts')), need = n.parts.filter(h => !have.has(h)); let i = 0, bad = 0; if (!need.length) { say(''); return true; }
     const go = async () => { while (need.length) { const h = need.shift(); try { await Core.part(h, BASE); } catch (e) { bad++; } say('正在把歌存進這台裝置，存好後沒有網路也能練', ++i, tot); } }, tot = need.length;
-    await Promise.all(Array.from({ length: 6 }, go)); say(bad ? '有些歌還沒存好，連上網路後再打開一次就會補齊。' : '全部存好了，沒有網路也能練。'); if (!bad) setTimeout(() => say(''), 6000); return !bad;
+    await Promise.all(Array.from({ length: 6 }, go)); say(bad ? '有些歌還沒存好，連上網路後再打開一次就會補齊。' : '全部存好了，沒有網路也能練。'); if (!bad) { clearTimeout(told); told = setTimeout(() => say(''), 6000); } return !bad;
   }
   async function unlock(pass) {
     const k = await Core.derive(pass); let r; try { r = await fetch('d/index', { cache: 'no-cache' }); } catch (e) { throw Error('要連上網路才能打開，請檢查網路。'); }
