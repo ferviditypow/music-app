@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin">
+<title>吉他鋼琴練習</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d5551">
+<link rel="icon" type="image/png" href="icons/192.png"><link rel="apple-touch-icon" href="icons/192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7e8,#1c120d);--ink:light-dark(#2a120a,#fbeccb);--dim:light-dark(#6b4632,#cfae88);--line:light-dark(#2a120a2e,#fbeccb2b);--teal:#1d5551;--cream:#fff6e0;--wood:light-dark(#efc36f,#7a4722);--wink:light-dark(#2a120a,#fff3d6);--night:light-dark(#2c3364,#4a5496)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif;padding-bottom:max(32px,env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #e8932c;outline-offset:2px}
+h1,h2{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;line-height:1.2;margin:0}
+.in{max-width:1080px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+header{background:var(--teal);color:var(--cream);padding-top:env(safe-area-inset-top)}
+header .in{padding-block:14px 4px;display:flex;align-items:center;gap:12px}h1{font-size:26px;flex:1}
+#inst{border:0;border-radius:8px;background:#efc36f;color:#2a120a;font-weight:700;min-height:40px;padding:0 14px}
+#find{position:sticky;top:0;margin-top:-1px;z-index:2;background:var(--teal);color:var(--cream);padding-top:env(safe-area-inset-top)}
+#find .in{padding-block:8px 12px;display:grid;gap:10px;grid-template-columns:1fr}
+#q{width:100%;height:46px;border:0;border-radius:8px;background:#fff7e8;color:#2a120a;padding:0 14px;font-size:17px}#q::placeholder{color:#6b4a3a}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#123b38;border-radius:8px;padding:3px}#tabs button{border:0;background:none;color:var(--cream);height:40px;border-radius:6px}#tabs button[aria-pressed=true]{background:var(--cream);color:#123b38;font-weight:700}
+@media(min-width:720px){#find .in{grid-template-columns:1fr 320px}}
+#sync{padding-block:10px 0;font-size:14px;color:var(--dim)}#sync progress{display:block;width:100%;height:6px;margin-top:6px;accent-color:#1d8a80}
+section{padding-top:24px}h2{font-size:22px;display:flex;align-items:baseline;gap:10px;margin-bottom:6px}h2 small{font:14px/1 "Noto Sans TC",sans-serif;color:var(--dim)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));column-gap:32px}li{border-top:1px solid var(--line)}
+li a{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;min-height:68px;padding:9px 0;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}li a:active{background:var(--line)}
+.ic{grid-row:1/3;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--wood);color:var(--wink)}.pi .ic{background:var(--night);color:#ffd34d}.ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t{align-self:end;font-size:18px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.t span{font-size:14px;font-weight:400;color:var(--dim);margin-left:8px}.m{align-self:start;font-size:14px;line-height:1.35;color:var(--dim)}
+#lock{padding-top:32px;max-width:520px}#lock h2{font-size:28px;margin-bottom:12px}#lock p{margin:0 0 16px}#lock form{display:grid;gap:12px}#pw{height:52px;border:2px solid var(--dim);border-radius:8px;background:transparent;padding:0 14px;font-size:18px;letter-spacing:.04em}#lock button{height:52px;border:0;border-radius:8px;background:var(--teal);color:var(--cream);font-weight:700}#err{color:light-dark(#b3301a,#ff8a65);min-height:1.5em;margin:0!important}
+#none{padding:32px 0}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>吉他鋼琴練習</h1><button id="inst" type="button" hidden>安裝到手機</button></div></header>
+<div id="find" hidden><div class="in"><input id="q" type="search" placeholder="找歌名或歌手" aria-label="找歌名或歌手" autocomplete="off" enterkeyhint="search"><div id="tabs" role="group" aria-label="樂器"><button type="button" data-v="" aria-pressed="true">全部</button><button type="button" data-v="g" aria-pressed="false">吉他</button><button type="button" data-v="p" aria-pressed="false">鋼琴</button></div></div></div>
+<main class="in">
+  <p id="sync" role="status" hidden></p>
+  <div id="lock" hidden><h2>輸入通行碼</h2><p>這支手機第一次打開要輸入一次，之後會記住。</p><form><input id="pw" aria-label="通行碼" autocomplete="off" autocapitalize="none" spellcheck="false" required><button>打開</button><p id="err" role="alert"></p></form></div>
+  <div id="list"></div><p id="none" hidden>找不到符合的歌。</p>
+</main>
+<script src="core.js"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id), BASE = new URL('./', location.href).href.split('#')[0];
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const ICON = { g: '<svg viewBox="0 0 24 24"><path d="M20.5 3.5l-8 8M18.5 2.5l3 3M12.9 11.1c-1.4-1.5-3.6-1.6-4.7-.4-.8.9-.4 1.7-1.5 2.3-1.3.7-2.7.6-3.6 1.8-1.2 1.6-.7 3.7.9 5.2s3.7 2.1 5.2.9c1.2-.9 1.1-2.3 1.8-3.6.6-1.1 1.4-.7 2.3-1.5 1.2-1.1 1-3.3-.4-4.7z"/><circle cx="9.3" cy="14.7" r="1.5"/></svg>', p: '<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M9 13v6.5M15 13v6.5M7.5 4.5V13h3V4.5M13.5 4.5V13h3V4.5"/></svg>' };
+  const LV = [['先從這裡開始', '音比較疏'], ['中等', '音較密，換把位較多'], ['比較難', '又快又密']];
+  let key = null, idx = null, tab = '', seen = [];
+  try { tab = localStorage.getItem('music-app-tab') || ''; seen = JSON.parse(localStorage.getItem('music-app-seen')) || []; } catch (e) { }
+
+  function row(s) {
+    const li = el('li', s.inst === 'p' ? 'pi' : ''), a = el('a'), ic = el('span', 'ic'), t = el('span', 't', s.title); ic.innerHTML = ICON[s.inst]; ic.setAttribute('aria-hidden', 'true');
+    a.href = 's/' + s.id + '/'; if (s.artist) t.append(el('span', '', s.artist)); a.append(ic, t, el('span', 'm', (s.inst === 'p' ? '鋼琴' : '吉他') + (s.meta ? '，' + s.meta : '')));
+    a.addEventListener('click', () => { seen = [s.id, ...seen.filter(x => x !== s.id)].slice(0, 4); try { localStorage.setItem('music-app-seen', JSON.stringify(seen)); } catch (e) { } });
+    li.append(a); return li;
+  }
+  function group(t, d, r) { if (!r.length) return; const s = el('section'), h = el('h2', '', t), u = el('ul'); if (d) h.append(el('small', '', d)); u.append(...r.map(row)); s.append(h, u); $('list').append(s); }
+  function paint() {
+    const v = $('q').value.trim().toLowerCase(), all = idx.songs, by = t => all.filter(s => (!t || s.inst === t)), r = by(tab).filter(s => (s.title + ' ' + s.artist).toLowerCase().includes(v));
+    for (const b of $('tabs').children) { b.setAttribute('aria-pressed', b.dataset.v === tab); b.textContent = { '': '全部', g: '吉他', p: '鋼琴' }[b.dataset.v] + ' ' + by(b.dataset.v).length; }
+    $('list').replaceChildren();
+    if (v) group('找到 ' + r.length + ' 首', '', r);
+    else {
+      group('最近練過', '', seen.map(i => r.find(s => s.id === i)).filter(Boolean));
+      group('鋼琴', '', r.filter(s => s.inst === 'p'));
+      LV.forEach(([t, d], k) => group((tab ? '' : '吉他：') + t, d, r.filter(s => s.inst === 'g' && s.lv === k).sort((a, b) => a.hard - b.hard)));
+    }
+    $('none').hidden = r.length > 0; if (v && !r.length) $('list').replaceChildren();
+  }
+  const show = () => { $('lock').hidden = !!key; $('find').hidden = !idx; if (idx) paint(); };
+  $('q').addEventListener('input', paint);
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.v; try { localStorage.setItem('music-app-tab', tab); } catch (x) { } paint(); scrollTo(0, 0); });
+
+  const say = (t, a, b) => { $('sync').hidden = !t; $('sync').textContent = t; if (b) { const p = el('progress'); p.max = b; p.value = a; $('sync').append(p); } };
+  // 歌單：網路上的和手機裡的不同才下載有變的部分；全部下載好才換上新歌單
+  let busy = null;
+  const sync = () => busy ||= (async () => {
+    let r; try { r = await fetch('d/index', { cache: 'no-cache' }); } catch (e) { r = null; }
+    if (!r || !r.ok) { if (!idx) say('要連上網路才能下載歌單。連上後再打開一次。'); else await fill(idx); return; }
+    const n = JSON.parse(await Core.open(await r.arrayBuffer(), key)), first = !idx;
+    if (first) { idx = n; await Core.put('kv', 'index', n); show(); }
+    if (await fill(n)) { if (!first && n.ver !== idx.ver) { idx = n; await Core.put('kv', 'index', n); show(); } const use = new Set(n.parts); await Core.drop('parts', (await Core.keys('parts')).filter(h => !use.has(h))); }
+    document.fonts?.load('700 20px "LXGW WenKai TC"', n.songs.map(s => s.title).join('') + '吉他教學鋼琴指法照著做練習步驟逐小節六線譜').catch(() => { });
+  })().catch(() => { if (idx) say(''); else say('下載歌單時出錯，請再打開一次。'); }).finally(() => { busy = null; });
+  async function fill(n) {
+    const have = new Set(await Core.keys('parts')), need = n.parts.filter(h => !have.has(h)); let i = 0, bad = 0; if (!need.length) { say(''); return true; }
+    const go = async () => { while (need.length) { const h = need.shift(); try { await Core.part(h, BASE); } catch (e) { bad++; } say('正在把歌存進手機，存好後沒有網路也能練', ++i, tot); } }, tot = need.length;
+    await Promise.all(Array.from({ length: 6 }, go)); say(bad ? '有些歌還沒存好，連上網路後再打開一次就會補齊。' : '全部存好了，沒有網路也能練。'); if (!bad) setTimeout(() => say(''), 6000); return !bad;
+  }
+  async function unlock(pass) {
+    const k = await Core.derive(pass); let r; try { r = await fetch('d/index', { cache: 'no-cache' }); } catch (e) { throw Error('要連上網路才能打開，請檢查網路。'); }
+    if (!r.ok) throw Error('連不到歌單，請稍後再試。'); const b = await r.arrayBuffer(); try { await Core.open(b, k); } catch (e) { throw Error('通行碼不對，請再看一次。'); }
+    await Core.put('kv', 'key', k); key = k; navigator.storage?.persist?.().catch(() => { });
+  }
+  $('lock').querySelector('form').addEventListener('submit', async e => { e.preventDefault(); $('err').textContent = '檢查中'; try { await unlock($('pw').value); $('err').textContent = ''; show(); await sync(); } catch (x) { $('err').textContent = x.message; } });
+
+  let ask = null; const alone = matchMedia('(display-mode: standalone)').matches;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('inst').hidden = alone; });
+  addEventListener('appinstalled', () => { $('inst').hidden = true; });
+  $('inst').onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('inst').hidden = true; };
+
+  // 歌的頁面由 service worker 組成，要等它就位才讓人點
+  if (!('serviceWorker' in navigator)) { say('這個瀏覽器不能用，請改用 Chrome。'); return; }
+  await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
+  if (!navigator.serviceWorker.controller) await Promise.race([new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true })), new Promise(ok => setTimeout(ok, 15000))]);
+
+  key = await Core.get('kv', 'key'); idx = key ? await Core.get('kv', 'index') : null;
+  const m = location.hash.match(/k=([\w-]+)/);
+  if (m) { history.replaceState(null, '', location.pathname); if (!key) try { await unlock(m[1]); } catch (e) { $('err').textContent = e.message; $('pw').value = m[1]; } }
+  show(); if (key) await sync();
+  addEventListener('online', () => key && sync()); addEventListener('pageshow', e => { if (e.persisted && idx) paint(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && key) sync(); });
+})();
+</script>
+</body>
+</html>

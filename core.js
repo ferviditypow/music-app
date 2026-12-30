@@ -1,0 +1,26 @@
+/* 手機資料庫（IndexedDB）和解密。index.html 與 sw.js 共用。
+   不用 Cache Storage 存：同網域的別的網頁更新時可能把它整個清掉。 */
+const Core = (() => {
+  let dbp;
+  const db = () => dbp ||= new Promise((ok, no) => {
+    const r = indexedDB.open('music-app', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('parts'); r.result.createObjectStore('web'); };
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbp = null; }; ok(r.result); };
+    r.onerror = () => { dbp = null; no(r.error); };
+  });
+  const run = async (st, mode, f) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(st, mode), q = f(t.objectStore(st)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); };
+  const get = (st, k) => run(st, 'readonly', s => s.get(k)), put = (st, k, v) => run(st, 'readwrite', s => s.put(v, k));
+  const keys = st => run(st, 'readonly', s => s.getAllKeys()), drop = (st, ks) => run(st, 'readwrite', s => { for (const k of ks) s.delete(k); });
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  async function derive(pass) {
+    const enc = new TextEncoder(), m = await crypto.subtle.importKey('raw', enc.encode(norm(pass)), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('music-app/v1'), iterations: 300000 }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }
+  // 檔案格式：12 位元組 IV ＋ AES-GCM 密文，解開後是 gzip
+  async function open(buf, key) {
+    const z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+    return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  const part = async (h, base) => { let b = await get('parts', h); if (!b) { const r = await fetch(new URL('d/' + h, base)); if (!r.ok) throw Error('part ' + r.status); b = await r.arrayBuffer(); await put('parts', h, b); } return b; };
+  return { get, put, keys, drop, derive, open, part, norm };
+})();
