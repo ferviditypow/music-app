@@ -17,79 +17,117 @@ h1,h2{font-family:"LXGW WenKai TC","Noto Sans TC",sans-serif;font-weight:700;lin
 .in{max-width:1080px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 header{background:var(--teal);color:var(--cream);padding-top:env(safe-area-inset-top)}
 header .in{padding-block:14px 4px;display:flex;align-items:center;gap:12px}h1{font-size:26px;flex:1}
+#fresh{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 10px;border:1.5px solid #7fb0a8;border-radius:8px;background:none;font-size:15px;font-weight:700}#fresh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#fresh:disabled{opacity:.6}#fresh:disabled svg{animation:turn 1s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}@media(max-width:400px){h1{font-size:23px!important}}
 #inst{border:0;border-radius:8px;background:#efc36f;color:#2a120a;font-weight:700;min-height:40px;padding:0 14px}
 #find{position:sticky;top:0;margin-top:-1px;z-index:2;background:var(--teal);color:var(--cream);padding-top:env(safe-area-inset-top)}
 #find .in{padding-block:8px 12px;display:grid;gap:10px;grid-template-columns:1fr}
 #q{width:100%;height:46px;border:0;border-radius:8px;background:#fff7e8;color:#2a120a;padding:0 14px;font-size:17px}#q::placeholder{color:#6b4a3a}
-#tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#123b38;border-radius:8px;padding:3px}#tabs button{border:0;background:none;color:var(--cream);height:40px;border-radius:6px}#tabs button[aria-pressed=true]{background:var(--cream);color:#123b38;font-weight:700}
-@media(min-width:720px){#find .in{grid-template-columns:1fr 320px}}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#tabs button{border:1.5px solid #7fb0a8;background:none;color:var(--cream);height:44px;border-radius:8px;font-weight:700;padding:0}#tabs button[aria-pressed=true]{background:var(--cream);border-color:var(--cream);color:#123b38}#tabs button:nth-child(3){margin-left:6px}
+#tip{margin:0;font-size:14px;color:#dcefe9}
+@media(min-width:720px){#find .in{grid-template-columns:1fr 400px}#tip{grid-column:1/-1}}
 #sync{padding-block:10px 0;font-size:14px;color:var(--dim)}#sync progress{display:block;width:100%;height:6px;margin-top:6px;accent-color:#1d8a80}
 section{padding-top:24px}h2{font-size:22px;display:flex;align-items:baseline;gap:10px;margin-bottom:6px}h2 small{font:14px/1 "Noto Sans TC",sans-serif;color:var(--dim)}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));column-gap:32px}li{border-top:1px solid var(--line)}
-li a{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;min-height:68px;padding:9px 0;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}li a:active{background:var(--line)}
-.ic{grid-row:1/3;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--wood);color:var(--wink)}.pi .ic{background:var(--night);color:#ffd34d}.ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.t{align-self:end;font-size:18px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.t span{font-size:14px;font-weight:400;color:var(--dim);margin-left:8px}.m{align-self:start;font-size:14px;line-height:1.35;color:var(--dim)}
+li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}li a:active{background:var(--line)}@media(hover:hover){li a:hover .t{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}}
+.t{display:block;font-size:18px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.t span{font-size:14px;font-weight:400;color:var(--dim);margin-left:8px}
+.m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:14px;line-height:1.35;color:var(--dim)}
+.k{flex:none;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.45;background:var(--wood);color:var(--wink);border:1.5px solid var(--wood)}.k.p{background:var(--night);border-color:var(--night);color:#ffe27a}.k.acc{background:none;color:var(--ink);border-color:light-dark(#b07a1e,#d9a04a)}.k.p.acc{border-color:var(--night)}
+#pick{width:min(560px,100vw);max-width:none;max-height:88dvh;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;padding:20px max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:var(--bg);color:var(--ink);overflow-y:auto}#pick::backdrop{background:#0c2221b3}@media(min-width:720px){#pick{margin:auto;border-radius:18px}}
+#pick .top{display:flex;align-items:start;gap:12px}#pick h2{display:block;flex:1;font-size:28px;margin:0}#pick h2 small{display:block;margin-top:8px}#shut{flex:none;height:44px;padding:0 14px;border:1.5px solid var(--dim);border-radius:8px;background:none;font-weight:700}
+#pick h3{font-size:18px;margin:22px 0 0}#pick h3+p{margin:2px 0 8px;font-size:14px;color:var(--dim)}#pick ul{display:block}#pick li a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;min-height:68px}#pick .t{font-size:18px}#pick .m{grid-column:2;margin:0}#pick .k{grid-row:1/3;padding:8px 12px;font-size:15px}#pick .last{grid-column:3;grid-row:1/3;font-size:13px;font-weight:700;color:light-dark(#1d5551,#8fd3c8)}
 #lock{padding-top:32px;max-width:520px}#lock h2{font-size:28px;margin-bottom:12px}#lock p{margin:0 0 16px}#lock form{display:grid;gap:12px}#pw{height:52px;border:2px solid var(--dim);border-radius:8px;background:transparent;padding:0 14px;font-size:18px;letter-spacing:.04em}#lock button{height:52px;border:0;border-radius:8px;background:var(--teal);color:var(--cream);font-weight:700}#err{color:light-dark(#b3301a,#ff8a65);min-height:1.5em;margin:0!important}
 #lyr{margin-top:32px;border-top:1px solid var(--line)}#lyr p{margin:0 0 12px;color:var(--dim);max-width:40em}#lyr div{display:flex;gap:10px;flex-wrap:wrap}#lyr button{min-height:46px;padding:0 18px;border:1.5px solid var(--dim);border-radius:8px;background:none;font-weight:700}#lym{margin-top:10px!important;min-height:1.5em}
 #none{padding:32px 0}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>吉他鋼琴練習</h1><button id="inst" type="button" hidden>安裝到手機</button></div></header>
-<div id="find" hidden><div class="in"><input id="q" type="search" placeholder="找歌名或歌手" aria-label="找歌名或歌手" autocomplete="off" enterkeyhint="search"><div id="tabs" role="group" aria-label="樂器"><button type="button" data-v="" aria-pressed="true">全部</button><button type="button" data-v="g" aria-pressed="false">吉他</button><button type="button" data-v="p" aria-pressed="false">鋼琴</button></div></div></div>
+<header><div class="in"><h1>吉他鋼琴練習</h1><button id="fresh" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3.5v5h-5"/></svg>重新整理</button><button id="inst" type="button" hidden>安裝</button></div></header>
+<div id="find" hidden><div class="in"><input id="q" type="search" placeholder="找歌名或歌手" aria-label="找歌名或歌手" autocomplete="off" enterkeyhint="search"><div id="tabs" role="group" aria-label="只看哪一種"><button type="button" data-f="inst" data-v="g">吉他</button><button type="button" data-f="inst" data-v="p">鋼琴</button><button type="button" data-f="kind" data-v="solo">演奏</button><button type="button" data-f="kind" data-v="acc">伴奏</button></div><p id="tip" role="status" hidden></p></div></div>
 <main class="in">
   <p id="sync" role="status" hidden></p>
   <div id="lock" hidden><h2>輸入通行碼</h2><p>這支手機第一次打開要輸入一次，之後會記住。</p><form><input id="pw" aria-label="通行碼" autocomplete="off" autocapitalize="none" spellcheck="false" required><button>打開</button><p id="err" role="alert"></p></form></div>
   <div id="list"></div><p id="none" hidden>找不到符合的歌。</p>
   <section id="lyr" hidden><h2>歌詞備份</h2><p>把你貼過的歌詞和調好的時間存成一個檔案，傳到另一台裝置後，在那台的這裡按「匯入」。</p><div><button type="button" id="out">匯出歌詞</button><button type="button" id="in">匯入歌詞</button><input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden></div><p id="lym" role="status"></p></section>
 </main>
-<script src="core.js"></script>
+<dialog id="pick" aria-labelledby="pt"><div class="top"><h2 id="pt"></h2><button type="button" id="shut">關閉</button></div><div id="vers"></div></dialog>
+<script src="core.js?v=9d6a667794"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id), BASE = new URL('./', location.href).href.split('#')[0];
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  const ICON = { g: '<svg viewBox="0 0 24 24"><path d="M20.5 3.5l-8 8M18.5 2.5l3 3M12.9 11.1c-1.4-1.5-3.6-1.6-4.7-.4-.8.9-.4 1.7-1.5 2.3-1.3.7-2.7.6-3.6 1.8-1.2 1.6-.7 3.7.9 5.2s3.7 2.1 5.2.9c1.2-.9 1.1-2.3 1.8-3.6.6-1.1 1.4-.7 2.3-1.5 1.2-1.1 1-3.3-.4-4.7z"/><circle cx="9.3" cy="14.7" r="1.5"/></svg>', p: '<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M9 13v6.5M15 13v6.5M7.5 4.5V13h3V4.5M13.5 4.5V13h3V4.5"/></svg>' };
-  const LV = [['先從這裡開始', '音比較疏'], ['中等', '音較密，換把位較多'], ['比較難', '又快又密']];
-  let noSW = false, key = null, idx = null, tab = '', seen = [];
-  try { tab = localStorage.getItem('music-app-tab') || ''; seen = JSON.parse(localStorage.getItem('music-app-seen')) || []; } catch (e) { }
+  const LV = [['簡單', '音比較疏，先從這裡開始'], ['中等', '音較密，換把位較多'], ['較難', '又快又密']];
+  const KIND = { solo: ['演奏', '旋律也彈出來，不用唱'], acc: ['伴奏', '只彈和弦和節奏，旋律用唱的'] };
+  let noSW = false, key = null, idx = null, only = { inst: '', kind: '' }, seen = [];
+  try { only = { ...only, ...JSON.parse(localStorage.getItem('music-app-only') || '{}') }; seen = JSON.parse(localStorage.getItem('music-app-seen')) || []; } catch (e) { }
 
-  function row(s) {
-    const li = el('li', s.inst === 'p' ? 'pi' : ''), a = el('a'), ic = el('span', 'ic'), t = el('span', 't', s.title); ic.innerHTML = ICON[s.inst]; ic.setAttribute('aria-hidden', 'true');
-    a.href = noSW ? '?s=' + s.sha.slice(0, 16) : 's/' + s.id + '/'; if (s.artist) t.append(el('span', '', s.artist)); a.append(ic, t, el('span', 'm', (s.inst === 'p' ? '鋼琴' : '吉他') + (s.meta ? '，' + s.meta : '')));
-    a.addEventListener('click', () => { seen = [s.id, ...seen.filter(x => x !== s.id)].slice(0, 4); try { localStorage.setItem('music-app-seen', JSON.stringify(seen)); } catch (e) { } });
-    li.append(a); return li;
+  const kindOf = s => s.kind === 'acc' ? 'acc' : 'solo', gid = s => s.group || s.id;
+  const tag = s => el('span', 'k ' + s.inst + ' ' + (kindOf(s) === 'acc' ? 'acc' : ''), (s.inst === 'p' ? '鋼琴' : '吉他') + KIND[kindOf(s)][0]);
+  const go = (a, s) => { a.href = noSW ? '?s=' + s.sha.slice(0, 16) : 's/' + s.id + '/'; a.addEventListener('click', () => { seen = [s.id, ...seen.filter(x => x !== s.id)].slice(0, 12); try { localStorage.setItem('music-app-seen', JSON.stringify(seen)); } catch (e) { } }); };
+  // 一首歌一列。只有一個版本就直接打開，有好幾個就先選
+  function row(vs) {
+    const s = vs[0], li = el('li'), a = el('a'), t = el('span', 't', s.title), m = el('span', 'm'); if (s.artist) t.append(el('span', '', s.artist));
+    if (vs.length > 1) { a.href = '#v=' + gid(s); const names = new Map(vs.map(v => [v.inst + kindOf(v), v])); m.append(...[...names.values()].map(tag), '共 ' + vs.length + ' 個版本'); }
+    else { go(a, s); m.append(tag(s), [s.level, (s.meta || '').split('，').filter(x => /移調夾 |特殊/.test(x)).join('，')].filter(Boolean).join('，')); }
+    a.append(t, m); li.append(a); return li;
   }
   function group(t, d, r) { if (!r.length) return; const s = el('section'), h = el('h2', '', t), u = el('ul'); if (d) h.append(el('small', '', d)); u.append(...r.map(row)); s.append(h, u); $('list').append(s); }
+  const songs = l => { const g = new Map(); for (const s of l) g.has(gid(s)) ? g.get(gid(s)).push(s) : g.set(gid(s), [s]); return [...g.values()]; };
   function paint() {
-    const v = $('q').value.trim().toLowerCase(), all = idx.songs, by = t => all.filter(s => (!t || s.inst === t)), r = by(tab).filter(s => (s.title + ' ' + s.artist).toLowerCase().includes(v));
-    for (const b of $('tabs').children) { b.setAttribute('aria-pressed', b.dataset.v === tab); b.textContent = { '': '全部', g: '吉他', p: '鋼琴' }[b.dataset.v] + ' ' + by(b.dataset.v).length; }
+    const v = $('q').value.trim().toLowerCase(), fit = idx.songs.filter(s => (!only.inst || s.inst === only.inst) && (!only.kind || kindOf(s) === only.kind)), l = fit.filter(s => (s.title + ' ' + s.artist).toLowerCase().includes(v)), r = songs(l), one = r.filter(x => x.length === 1);
+    for (const b of $('tabs').children) b.setAttribute('aria-pressed', only[b.dataset.f] === b.dataset.v);
+    $('tip').hidden = !only.kind; if (only.kind) $('tip').textContent = KIND[only.kind].join('：') + '。';
     $('list').replaceChildren();
     if (v) group('找到 ' + r.length + ' 首', '', r);
     else {
-      group('最近練過', '', seen.map(i => r.find(s => s.id === i)).filter(Boolean));
-      group('鋼琴', '', r.filter(s => s.inst === 'p'));
-      LV.forEach(([t, d], k) => group((tab ? '' : '吉他：') + t, d, r.filter(s => s.inst === 'g' && s.lv === k).sort((a, b) => a.hard - b.hard)));
+      group('最近練過', '', seen.map(i => l.find(s => s.id === i)).filter(Boolean).slice(0, 4).map(s => [s]));
+      group('有多種彈法', '點歌名選版本', r.filter(x => x.length > 1));
+      group('鋼琴', '', one.filter(([s]) => s.inst === 'p'));
+      LV.forEach(([t, d], k) => group(t, d, one.filter(([s]) => s.inst === 'g' && s.lv === k).sort((a, b) => a[0].hard - b[0].hard)));
     }
-    $('none').hidden = r.length > 0; if (v && !r.length) $('list').replaceChildren();
+    $('none').hidden = r.length > 0; if (!r.length) $('list').replaceChildren();
   }
-  const show = () => { $('lock').hidden = !!key; $('find').hidden = $('lyr').hidden = !idx; if (idx) paint(); };
+  // 選版本：網址 #v=<歌>，手機的返回鍵可以關掉
+  let pushed = false;
+  function choose() {
+    const id = (location.hash.match(/^#v=([\w-]+)$/) || [])[1], vs = id && idx ? idx.songs.filter(s => gid(s) === id) : [];
+    if (!vs.length) { if ($('pick').open) $('pick').close(); return; }
+    const h = $('pt'), last = seen.find(i => vs.some(s => s.id === i)); h.textContent = vs[0].title; h.append(el('small', '', vs[0].artist)); $('vers').replaceChildren();
+    for (const k in KIND) { const r = vs.filter(s => kindOf(s) === k); if (!r.length) continue; const u = el('ul');
+      for (const s of r) { const li = el('li'), a = el('a'); go(a, s); a.append(el('span', 'k ' + s.inst + (k === 'acc' ? ' acc' : ''), s.inst === 'p' ? '鋼琴' : '吉他'), el('span', 't', s.level || '一般版'), el('span', 'm', s.meta || (s.inst === 'p' ? '雙手，會標出每根手指' : ''))); if (s.id === last) a.append(el('span', 'last', '上次練這個')); li.append(a); u.append(li); }
+      $('vers').append(el('h3', '', KIND[k][0]), el('p', '', KIND[k][1] + '。'), u); }
+    if (!$('pick').open) $('pick').showModal(); $('pick').scrollTop = 0;
+  }
+  addEventListener('hashchange', () => { pushed = true; choose(); });
+  $('pick').addEventListener('close', () => { if (!/^#v=/.test(location.hash)) return; if (pushed) history.back(); else history.replaceState(null, '', location.pathname); pushed = false; paint(); });
+  $('pick').addEventListener('click', e => { if (e.target === $('pick')) $('pick').close(); }); $('shut').onclick = () => $('pick').close();
+  const show = () => { $('lock').hidden = !!key; $('fresh').hidden = !idx; $('find').hidden = $('lyr').hidden = !idx; if (idx) { paint(); choose(); } };
   $('q').addEventListener('input', paint);
-  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.v; try { localStorage.setItem('music-app-tab', tab); } catch (x) { } paint(); scrollTo(0, 0); });
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f; only[f] = only[f] === b.dataset.v ? '' : b.dataset.v; try { localStorage.setItem('music-app-only', JSON.stringify(only)); } catch (x) { } paint(); scrollTo(0, 0); });
 
   const say = (t, a, b) => { $('sync').hidden = !t; $('sync').textContent = t; if (b) { const p = el('progress'); p.max = b; p.value = a; $('sync').append(p); } };
   // 歌單：網路上的和手機裡的不同才下載有變的部分；全部下載好才換上新歌單
   let busy = null;
   const sync = () => busy ||= (async () => {
     let r; try { r = await fetch('d/index', { cache: 'no-cache' }); } catch (e) { r = null; }
-    if (!r || !r.ok) { if (!idx) say('要連上網路才能下載歌單。連上後再打開一次。'); else await fill(idx); return; }
-    const n = JSON.parse(await Core.open(await r.arrayBuffer(), key)), first = !idx;
+    if (!r || !r.ok) { if (!idx) say('要連上網路才能下載歌單。連上後再打開一次。'); else await fill(idx); return -1; }
+    const n = JSON.parse(await Core.open(await r.arrayBuffer(), key)), first = !idx, was = new Map((idx ? idx.songs : []).map(s => [s.id, s.sha])), changed = first ? 0 : n.songs.filter(s => was.get(s.id) !== s.sha).length; let ok = false;
     if (first) { idx = n; await Core.put('kv', 'index', n); show(); }
-    if (await fill(n)) { if (!first && n.ver !== idx.ver) { idx = n; await Core.put('kv', 'index', n); show(); } const use = new Set(n.parts); await Core.drop('parts', (await Core.keys('parts')).filter(h => !use.has(h))); }
-    document.fonts?.load('700 20px "LXGW WenKai TC"', n.songs.map(s => s.title).join('') + '吉他教學鋼琴指法照著做練習步驟逐小節六線譜').catch(() => { });
-  })().catch(() => { if (idx) say(''); else say('下載歌單時出錯，請再打開一次。'); }).finally(() => { busy = null; });
+    if (ok = await fill(n)) { if (!first && n.ver !== idx.ver) { idx = n; await Core.put('kv', 'index', n); show(); } const use = new Set(n.parts); await Core.drop('parts', (await Core.keys('parts')).filter(h => !use.has(h))); }
+    document.fonts?.load('700 20px "LXGW WenKai TC"', n.songs.map(s => s.title).join('') + '吉他教學鋼琴指法照著做練習步驟逐小節六線譜').catch(() => { }); return ok ? changed : -2;
+  })().catch(() => { if (idx) say(''); else say('下載歌單時出錯，請再打開一次。'); return -2; }).finally(() => { busy = null; });
+  // 重新整理：重抓歌單和 App 本身。只換歌和程式，歌詞、練習紀錄都不動
+  const clock = () => new Date().toLocaleTimeString('zh-TW', { hour: 'numeric', minute: '2-digit' }); let told = 0;
+  const tell = t => { clearTimeout(told); say(t); told = setTimeout(() => say(''), 10000); };
+  $('fresh').onclick = async () => {
+    $('fresh').disabled = true; clearTimeout(told); say('正在檢查有沒有新版。'); if (busy) await busy; const c = await sync(); let app = false;
+    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== '9d6a667794'; } catch (e) { }
+    $('fresh').disabled = false;
+    if (app && c > -1) { try { sessionStorage.setItem('fresh', c); const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch (e) { } location.reload(); return; }
+    tell(c === -1 ? '現在連不上網路，先用這台存好的版本。' : c === -2 ? '沒有全部更新完，請再按一次「重新整理」。' : c ? `更新好了，有 ${c} 個版本換新。` : `已經是最新版，${clock()}檢查過。`);
+  };
   async function fill(n) {
     const have = new Set(await Core.keys('parts')), need = n.parts.filter(h => !have.has(h)); let i = 0, bad = 0; if (!need.length) { say(''); return true; }
-    const go = async () => { while (need.length) { const h = need.shift(); try { await Core.part(h, BASE); } catch (e) { bad++; } say('正在把歌存進手機，存好後沒有網路也能練', ++i, tot); } }, tot = need.length;
+    const go = async () => { while (need.length) { const h = need.shift(); try { await Core.part(h, BASE); } catch (e) { bad++; } say('正在把歌存進這台裝置，存好後沒有網路也能練', ++i, tot); } }, tot = need.length;
     await Promise.all(Array.from({ length: 6 }, go)); say(bad ? '有些歌還沒存好，連上網路後再打開一次就會補齊。' : '全部存好了，沒有網路也能練。'); if (!bad) setTimeout(() => say(''), 6000); return !bad;
   }
   async function unlock(pass) {
@@ -130,14 +168,14 @@ li a{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:cen
   if (one) {
     try {
       const files = {}; for (const f in one.files) files[f] = URL.createObjectURL(new Blob([await Core.open(await Core.part(one.files[f], BASE), key)], { type: 'text/javascript' }));
-      window.APP_FILES = files; const h = (await Core.page(one, key, BASE, './')).replace('s.src = HAND_FILE[v]', 's.src = APP_FILES[HAND_FILE[v]] || HAND_FILE[v]');
+      window.APP_FILES = files; const h = (await Core.page(one, key, BASE, './', idx.songs)).replace('s.src = HAND_FILE[v]', 's.src = APP_FILES[HAND_FILE[v]] || HAND_FILE[v]');
       document.open(); document.write(h); document.close(); return;
     } catch (e) { say('這首歌打不開，請連上網路後再試一次。'); }
   }
   const m = location.hash.match(/k=([\w-]+)/);
   if (m) { history.replaceState(null, '', location.pathname); if (!key) try { await unlock(m[1]); } catch (e) { $('err').textContent = e.message; $('pw').value = m[1]; } }
-  show(); if (key) await sync();
-  addEventListener('online', () => key && sync()); addEventListener('pageshow', e => { if (e.persisted && idx) paint(); });
+  show(); if (key) await sync(); try { if (sessionStorage.getItem('fresh') !== null) { sessionStorage.removeItem('fresh'); tell('更新好了，已經是最新版。'); } } catch (e) { }
+  addEventListener('online', () => key && sync()); addEventListener('pageshow', e => { if (e.persisted && idx) { paint(); choose(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && key) sync(); });
 })();
 </script>
