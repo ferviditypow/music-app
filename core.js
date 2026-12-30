@@ -22,5 +22,12 @@ const Core = (() => {
     return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }
   const part = async (h, base) => { let b = await get('parts', h); if (!b) { const r = await fetch(new URL('d/' + h, base)); if (!r.ok) throw Error('part ' + r.status); b = await r.arrayBuffer(); await put('parts', h, b); } return b; };
-  return { get, put, keys, drop, derive, open, part, norm };
+  // 組出一首歌的完整網頁。root＝回到歌單的相對路徑
+  async function page(s, key, base, root) {
+    const top = `<link rel="manifest" href="${root}manifest.webmanifest"><meta name="theme-color" content="#1d5551"><style>header{position:relative;padding-left:46px!important}#appBack{position:absolute;left:2px;top:0;bottom:0;margin:auto;display:grid;place-items:center;width:44px;height:44px;max-height:100%;border-radius:8px;color:inherit}#appBack svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}</style>`;
+    const back = `<a id="appBack" href="${root}" aria-label="回到歌單" onclick="if(history.length>1&&document.referrer.split('?')[0]===this.href&&!document.referrer.includes('?s=')){event.preventDefault();history.back()}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>`;
+    const h = (await Promise.all(s.html.map(async x => open(await part(x, base), key)))).join('');
+    return h.replace('</head>', () => top + '</head>').replace(/<header>/, m => m + back);
+  }
+  return { page, get, put, keys, drop, derive, open, part, norm };
 })();

@@ -30,6 +30,7 @@ li a{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:cen
 .ic{grid-row:1/3;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--wood);color:var(--wink)}.pi .ic{background:var(--night);color:#ffd34d}.ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .t{align-self:end;font-size:18px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.t span{font-size:14px;font-weight:400;color:var(--dim);margin-left:8px}.m{align-self:start;font-size:14px;line-height:1.35;color:var(--dim)}
 #lock{padding-top:32px;max-width:520px}#lock h2{font-size:28px;margin-bottom:12px}#lock p{margin:0 0 16px}#lock form{display:grid;gap:12px}#pw{height:52px;border:2px solid var(--dim);border-radius:8px;background:transparent;padding:0 14px;font-size:18px;letter-spacing:.04em}#lock button{height:52px;border:0;border-radius:8px;background:var(--teal);color:var(--cream);font-weight:700}#err{color:light-dark(#b3301a,#ff8a65);min-height:1.5em;margin:0!important}
+#lyr{margin-top:32px;border-top:1px solid var(--line)}#lyr p{margin:0 0 12px;color:var(--dim);max-width:40em}#lyr div{display:flex;gap:10px;flex-wrap:wrap}#lyr button{min-height:46px;padding:0 18px;border:1.5px solid var(--dim);border-radius:8px;background:none;font-weight:700}#lym{margin-top:10px!important;min-height:1.5em}
 #none{padding:32px 0}
 </style>
 </head>
@@ -40,6 +41,7 @@ li a{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:cen
   <p id="sync" role="status" hidden></p>
   <div id="lock" hidden><h2>輸入通行碼</h2><p>這支手機第一次打開要輸入一次，之後會記住。</p><form><input id="pw" aria-label="通行碼" autocomplete="off" autocapitalize="none" spellcheck="false" required><button>打開</button><p id="err" role="alert"></p></form></div>
   <div id="list"></div><p id="none" hidden>找不到符合的歌。</p>
+  <section id="lyr" hidden><h2>歌詞備份</h2><p>把你貼過的歌詞和調好的時間存成一個檔案，傳到另一台裝置後，在那台的這裡按「匯入」。</p><div><button type="button" id="out">匯出歌詞</button><button type="button" id="in">匯入歌詞</button><input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden></div><p id="lym" role="status"></p></section>
 </main>
 <script src="core.js"></script>
 <script>
@@ -48,12 +50,12 @@ li a{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:cen
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const ICON = { g: '<svg viewBox="0 0 24 24"><path d="M20.5 3.5l-8 8M18.5 2.5l3 3M12.9 11.1c-1.4-1.5-3.6-1.6-4.7-.4-.8.9-.4 1.7-1.5 2.3-1.3.7-2.7.6-3.6 1.8-1.2 1.6-.7 3.7.9 5.2s3.7 2.1 5.2.9c1.2-.9 1.1-2.3 1.8-3.6.6-1.1 1.4-.7 2.3-1.5 1.2-1.1 1-3.3-.4-4.7z"/><circle cx="9.3" cy="14.7" r="1.5"/></svg>', p: '<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M9 13v6.5M15 13v6.5M7.5 4.5V13h3V4.5M13.5 4.5V13h3V4.5"/></svg>' };
   const LV = [['先從這裡開始', '音比較疏'], ['中等', '音較密，換把位較多'], ['比較難', '又快又密']];
-  let key = null, idx = null, tab = '', seen = [];
+  let noSW = false, key = null, idx = null, tab = '', seen = [];
   try { tab = localStorage.getItem('music-app-tab') || ''; seen = JSON.parse(localStorage.getItem('music-app-seen')) || []; } catch (e) { }
 
   function row(s) {
     const li = el('li', s.inst === 'p' ? 'pi' : ''), a = el('a'), ic = el('span', 'ic'), t = el('span', 't', s.title); ic.innerHTML = ICON[s.inst]; ic.setAttribute('aria-hidden', 'true');
-    a.href = 's/' + s.id + '/'; if (s.artist) t.append(el('span', '', s.artist)); a.append(ic, t, el('span', 'm', (s.inst === 'p' ? '鋼琴' : '吉他') + (s.meta ? '，' + s.meta : '')));
+    a.href = noSW ? '?s=' + s.sha.slice(0, 16) : 's/' + s.id + '/'; if (s.artist) t.append(el('span', '', s.artist)); a.append(ic, t, el('span', 'm', (s.inst === 'p' ? '鋼琴' : '吉他') + (s.meta ? '，' + s.meta : '')));
     a.addEventListener('click', () => { seen = [s.id, ...seen.filter(x => x !== s.id)].slice(0, 4); try { localStorage.setItem('music-app-seen', JSON.stringify(seen)); } catch (e) { } });
     li.append(a); return li;
   }
@@ -70,7 +72,7 @@ li a{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:cen
     }
     $('none').hidden = r.length > 0; if (v && !r.length) $('list').replaceChildren();
   }
-  const show = () => { $('lock').hidden = !!key; $('find').hidden = !idx; if (idx) paint(); };
+  const show = () => { $('lock').hidden = !!key; $('find').hidden = $('lyr').hidden = !idx; if (idx) paint(); };
   $('q').addEventListener('input', paint);
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.v; try { localStorage.setItem('music-app-tab', tab); } catch (x) { } paint(); scrollTo(0, 0); });
 
@@ -97,17 +99,41 @@ li a{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:cen
   }
   $('lock').querySelector('form').addEventListener('submit', async e => { e.preventDefault(); $('err').textContent = '檢查中'; try { await unlock($('pw').value); $('err').textContent = ''; show(); await sync(); } catch (x) { $('err').textContent = x.message; } });
 
+  // 歌詞備份：只在自己的裝置之間搬，不會上傳
+  const LK = /^lyrics-[\w-]+$/, lyKeys = () => Object.keys(localStorage).filter(k => LK.test(k) && !k.endsWith('-draft'));
+  $('out').onclick = async () => {
+    const data = {}; let n = 0; for (const k of lyKeys()) try { const d = JSON.parse(localStorage.getItem(k)); if (d && d.text) { data[k] = d; if (!k.startsWith('lyrics-text-')) n++; } } catch (e) { }
+    if (!n) { $('lym').textContent = '這台裝置還沒有貼過歌詞。'; return; }
+    const f = new File([JSON.stringify({ app: 'music-app-lyrics', v: 1, data })], '歌詞備份.txt', { type: 'text/plain' }), touch = matchMedia('(pointer: coarse)').matches;
+    if (touch && navigator.canShare?.({ files: [f] })) try { await navigator.share({ files: [f] }); $('lym').textContent = '已匯出 ' + n + ' 個版本的歌詞。'; return; } catch (e) { if (e.name === 'AbortError') return; }
+    const a = el('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('lym').textContent = '已匯出 ' + n + ' 個版本的歌詞，檔案在「下載」裡，名稱是「歌詞備份」。';
+  };
+  $('in').onclick = () => $('file').click();
+  $('file').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return; let d; try { if (f.size > 5e6) throw 0; d = JSON.parse(await f.text()); if (d.app !== 'music-app-lyrics' || !d.data) throw 0; } catch (x) { $('lym').textContent = '這不是歌詞備份檔，請選「歌詞備份」那個檔案。'; return; }
+    let n = 0, old = 0; try { for (const [k, v] of Object.entries(d.data)) { if (!LK.test(k) || k.endsWith('-draft') || !v || typeof v.text !== 'string') continue; let m = null; try { m = JSON.parse(localStorage.getItem(k)); } catch (x) { } const main = !k.startsWith('lyrics-text-'); if (m && m.text && (+m.ts || 0) >= (+v.ts || 0)) { if (main) old++; continue; } localStorage.setItem(k, JSON.stringify(v)); if (main) n++; } } catch (x) { $('lym').textContent = '這台裝置的空間不夠，沒有全部匯入。'; return; }
+    $('lym').textContent = '匯入了 ' + n + ' 個版本的歌詞。' + (old ? '另外 ' + old + ' 個這台的比較新，沒有動。' : '');
+  };
+
   let ask = null; const alone = matchMedia('(display-mode: standalone)').matches;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('inst').hidden = alone; });
   addEventListener('appinstalled', () => { $('inst').hidden = true; });
   $('inst').onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('inst').hidden = true; };
 
   // 歌的頁面由 service worker 組成，要等它就位才讓人點
-  if (!('serviceWorker' in navigator)) { say('這個瀏覽器不能用，請改用 Chrome。'); return; }
-  await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
-  if (!navigator.serviceWorker.controller) await Promise.race([new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true })), new Promise(ok => setTimeout(ok, 15000))]);
+  // 有些內建瀏覽器不給用 service worker：改成由這一頁自己解開（只是不能離線）
+  if (navigator.serviceWorker) await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { noSW = true; }); else noSW = true;
+  if (!noSW && !navigator.serviceWorker.controller) await Promise.race([new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true })), new Promise(ok => setTimeout(() => { noSW = !navigator.serviceWorker.controller; ok(); }, 8000))]);
 
   key = await Core.get('kv', 'key'); idx = key ? await Core.get('kv', 'index') : null;
+  const want = new URLSearchParams(location.search).get('s'), one = want && idx && idx.songs.find(s => s.sha.slice(0, 16) === want);
+  if (one) {
+    try {
+      const files = {}; for (const f in one.files) files[f] = URL.createObjectURL(new Blob([await Core.open(await Core.part(one.files[f], BASE), key)], { type: 'text/javascript' }));
+      window.APP_FILES = files; const h = (await Core.page(one, key, BASE, './')).replace('s.src = HAND_FILE[v]', 's.src = APP_FILES[HAND_FILE[v]] || HAND_FILE[v]');
+      document.open(); document.write(h); document.close(); return;
+    } catch (e) { say('這首歌打不開，請連上網路後再試一次。'); }
+  }
   const m = location.hash.match(/k=([\w-]+)/);
   if (m) { history.replaceState(null, '', location.pathname); if (!key) try { await unlock(m[1]); } catch (e) { $('err').textContent = e.message; $('pw').value = m[1]; } }
   show(); if (key) await sync();
