@@ -51,8 +51,8 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   <section id="lyr" hidden><h2>歌詞</h2><p id="lyw">你給過的歌詞已經放在 App 裡，每一台打開就有，不用再貼。</p><p id="cloud" role="status" hidden></p><details><summary>另外存成檔案</summary><div><button type="button" id="out">匯出歌詞</button><button type="button" id="in">匯入歌詞</button><input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden></div><p id="lym" role="status"></p></details></section>
 </main>
 <dialog id="pick" aria-labelledby="pt"><div class="top"><h2 id="pt"></h2><button type="button" id="shut">關閉</button></div><div id="vers"></div></dialog>
-<script src="core.js?v=fd98466592"></script>
-<script src="sync.js?v=fd98466592"></script>
+<script src="core.js?v=84e375e1d0"></script>
+<script src="sync.js?v=84e375e1d0"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id), BASE = new URL('./', location.href).href.split('#')[0];
@@ -123,7 +123,7 @@ li a{display:block;min-height:72px;padding:11px 0;color:inherit;text-decoration:
   const tell = t => { clearTimeout(told); say(t); told = setTimeout(() => say(''), 10000); };
   $('fresh').onclick = async () => {
     $('fresh').disabled = true; clearTimeout(told); say('正在檢查有沒有新版。'); if (busy) await busy; const c = await sync(); let app = false;
-    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== 'fd98466592'; } catch (e) { }
+    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(), v = (t.match(/VERSION = '(\w+)'/) || [])[1]; app = !!v && v !== '84e375e1d0'; } catch (e) { }
     $('fresh').disabled = false;
     if (app && c > -1) { try { sessionStorage.setItem('fresh', c); const g = await navigator.serviceWorker?.getRegistration(); await g?.update(); } catch (e) { } location.reload(); return; }
     tell(c === -1 ? '現在連不上網路，先用這台存好的版本。' : c === -2 ? '沒有全部更新完，請再按一次「重新整理」。' : c ? `更新好了，有 ${c} 個版本換新。` : `已經是最新版，${clock()}檢查過。`);
